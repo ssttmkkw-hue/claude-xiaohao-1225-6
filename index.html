@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Brick &amp; Roll</title>
+  <meta name="claude:search" content="Brick &amp; Roll is a two-player 3D physics treasure game played in the browser. Players take turns launching balls into shared toy structures to topple blocks, open chests and collect coins and gems across six arenas. It looks like a colourful miniature tabletop toy, and plays like a mix of bowling, brick breaking and block-tower games.">
+  <meta name="theme-color" content="#232744">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="stage" aria-label="Game table"></canvas>
+
+  <div id="ui">
+    <div id="loading" class="loading">
+      <div class="logo small"><span>Brick</span><i>&amp;</i><span>Roll</span></div>
+      <p id="loading-text">Setting up the table…</p>
+    </div>
+
+    <!-- Title screen -->
+    <section id="menu" class="menu" hidden>
+      <div class="menu-panel">
+        <header>
+          <div class="logo"><span>Brick</span><i>&amp;</i><span>Roll</span></div>
+          <p class="tagline">A treasure toy box for two. Take turns, knock things over, see what falls out.</p>
+        </header>
+
+        <div class="field">
+          <h2>How do you want to play?</h2>
+          <div id="mode-list" class="mode-list" role="radiogroup" aria-label="Game mode"></div>
+        </div>
+
+        <div class="field">
+          <h2>Pick an arena</h2>
+          <div id="arena-list" class="arena-list" role="radiogroup" aria-label="Arena"></div>
+        </div>
+
+        <div class="field names">
+          <label for="name-0"><span class="dot p0"></span>Player 1
+            <input id="name-0" type="text" maxlength="12" autocomplete="off" placeholder="Player 1">
+          </label>
+          <label for="name-1"><span class="dot p1"></span>Player 2
+            <input id="name-1" type="text" maxlength="12" autocomplete="off" placeholder="Player 2">
+          </label>
+        </div>
+
+        <button id="play" class="btn primary big" type="button">Play</button>
+        <p class="howto">Drag back from the ball to aim, release to launch. Drag anywhere else to walk around the table.</p>
+      </div>
+    </section>
+
+    <!-- In-game HUD -->
+    <div id="hud" class="hud" hidden>
+      <div class="topbar">
+        <div id="card-0" class="pcard p0">
+          <div class="pname"></div>
+          <div class="pscore">0</div>
+          <div class="pshots"></div>
+        </div>
+        <div class="status">
+          <div id="status-title" class="status-title"></div>
+          <div id="status-sub" class="status-sub"></div>
+          <div class="status-btns">
+            <button id="btn-reset" class="chip" type="button" hidden>Rebuild</button>
+            <button id="btn-arena" class="chip" type="button" hidden>Next arena</button>
+            <button id="btn-help" class="chip" type="button" aria-label="How to play">?</button>
+            <button id="btn-settings" class="chip" type="button" aria-label="Settings">Settings</button>
+          </div>
+        </div>
+        <div id="card-1" class="pcard p1">
+          <div class="pname"></div>
+          <div class="pscore">0</div>
+          <div class="pshots"></div>
+        </div>
+      </div>
+
+      <div id="banner" class="banner" aria-live="polite"></div>
+      <div id="turncard" class="turncard"></div>
+      <div id="floats" class="floats"></div>
+      <div id="toast" class="toast"></div>
+
+      <div id="loft-wrap" class="loft">
+        <label for="loft">Loft</label>
+        <input id="loft" type="range" min="2" max="60" value="18" step="1">
+        <output id="loft-out" for="loft">18°</output>
+      </div>
+
+      <div class="bottom">
+        <div id="hint" class="hint"></div>
+        <div id="power" class="power"><div class="power-fill"></div><span>Power</span></div>
+        <div id="ballinfo" class="ballinfo"></div>
+        <div id="tray" class="tray" role="radiogroup" aria-label="Choose a ball"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-label="Settings">
+        <h2>Settings</h2>
+        <label for="vol-sfx">Sound effects <input id="vol-sfx" type="range" min="0" max="100" value="80"></label>
+        <label for="vol-music">Music <input id="vol-music" type="range" min="0" max="100" value="45"></label>
+        <label for="quality">Graphics
+          <select id="quality">
+            <option value="high">High (soft shadows, ambient occlusion)</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label class="check" for="opt-slowmo"><input id="opt-slowmo" type="checkbox" checked> Slow motion for big chain reactions</label>
+        <label class="check" for="opt-shake"><input id="opt-shake" type="checkbox" checked> Camera shake on impacts</label>
+        <div class="sheet-btns">
+          <button id="btn-recentre" class="btn" type="button">Reset camera</button>
+          <button id="btn-quit" class="btn" type="button">Leave match</button>
+          <button id="btn-close-settings" class="btn primary" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help -->
+    <div id="help" class="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-label="How to play">
+        <h2>How to play</h2>
+        <ul class="help-list">
+          <li><b>Aim and launch.</b> Drag back from the ball. Sideways steers, further back is more power. Let go to launch.</li>
+          <li><b>Walk around.</b> Drag anywhere else to move around the table. The launcher moves with you. Scroll or pinch to zoom.</li>
+          <li><b>Loft.</b> The slider on the right tilts your shot upwards to reach higher ledges.</li>
+          <li><b>Treasure.</b> Anything you knock loose, tip out or touch with your ball is yours. Blocks pushed off the table score a little too.</li>
+          <li><b>Shared table.</b> Nothing is rebuilt between turns. What you loosen, your friend may bring down.</li>
+          <li><b>Keys.</b> A/D walk, arrows aim, W/S loft, hold Space to charge, 1 to 9 pick a ball, C resets the camera.</li>
+        </ul>
+        <div class="sheet-btns"><button id="btn-close-help" class="btn primary" type="button">Got it</button></div>
+      </div>
+    </div>
+
+    <!-- End of match -->
+    <section id="summary" class="sheet" hidden>
+      <div class="sheet-panel wide" role="dialog" aria-label="Match summary">
+        <p id="sum-eyebrow" class="eyebrow"></p>
+        <h2 id="sum-title"></h2>
+        <p id="sum-sub" class="sum-sub"></p>
+        <div id="sum-players" class="sum-players"></div>
+        <div id="sum-moments" class="sum-moments"></div>
+        <div class="sheet-btns">
+          <button id="btn-menu" class="btn" type="button">Choose another arena</button>
+          <button id="btn-again" class="btn primary" type="button">Play again</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
