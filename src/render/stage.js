@@ -117,6 +117,9 @@ export class Stage {
     this.camera.aspect = w / h;
     // Portrait phones need a wider lens to keep the whole table in view.
     this.camera.fov = w < h ? 58 : 42;
+    // Shift the picture up a little: the bottom of the screen belongs to the
+    // ball tray, and the launch tee has to stay visible above it.
+    this.camera.setViewOffset(w, h, 0, Math.round(h * (w < h ? -0.05 : 0.085)), w, h);
     this.camera.updateProjectionMatrix();
     if (this.composer) {
       this.composer.setPixelRatio(pr);

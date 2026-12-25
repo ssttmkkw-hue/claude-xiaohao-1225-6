@@ -66,11 +66,20 @@ export default {
 
     // The boulder on its ledge, with a ramp aimed at the columns.
     F(-8.3, 0, 1.0, 2.0, 2.75, 2.2, { mat: 'stone', c: DARK });
-    w.fixedBox({ p: [-5.05, 1.84, 1.0], s: [4.9, 0.3, 1.9], rz: -0.365, mat: 'stone', c: STONE });
-    for (const z of [0.0, 2.0]) w.fixedBox({ p: [-5.05, 2.05, z], s: [4.9, 0.22, 0.16], rz: -0.365, mat: 'stone', c: DARK });
-    w.ball({ r: 0.72, p: [-8.0, 2.75 + 0.72, 1.0], mat: 'stone', c: '#9c917c', density: 1.6, angDamp: 0.5 });
-    // A small chock keeps it honest.
-    B(-7.2, 2.75, 1.0, 0.22, 0.26, 1.2, { mat: 'wood', c: '#a9743c' });
+    w.fixedBox({ p: [-5.05, 1.73, 1.0], s: [4.9, 0.3, 1.9], rz: -0.365, mat: 'stone', c: STONE });
+    for (const z of [0.0, 2.0]) w.fixedBox({ p: [-5.05, 1.96, z], s: [4.9, 0.26, 0.16], rz: -0.365, mat: 'stone', c: DARK });
+    const boulder = w.ball({ r: 0.72, p: [-8.0, 2.75 + 0.72, 1.0], mat: 'stone', c: '#9c917c', density: 1.6, angDamp: 0.5 });
+    // A small chock keeps it honest...
+    const chock = B(-7.2, 2.75, 1.0, 0.22, 0.26, 1.2, { mat: 'wood', c: '#a9743c' });
+    // ...until somebody steps on the trap plate out front.
+    w.button({
+      p: [-5.2, 0, 4.6], c: '#ffb62e', cooldown: 9999,
+      onPress: () => {
+        if (chock.body) { chock.body.wakeUp(); chock.body.applyImpulse({ x: 0.1, y: 0.22, z: 0.2 }, true); }
+        if (boulder.body) { boulder.body.wakeUp(); boulder.body.applyImpulse({ x: boulder.body.mass() * 3.2, y: 0, z: 0 }, true); }
+        w.onEvent?.('trap', { p: boulder.p1 });
+      },
+    });
 
     // Shrine on crystal legs, carrying a royal chest.
     const sx = -1.6, sz = -5.3;

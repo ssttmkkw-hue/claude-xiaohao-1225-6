@@ -92,7 +92,7 @@ export default {
     w.fixedBox({ p: [qx - 2.52, 0.6, qz + 0.85], s: [2.5, 0.12, 1.1], rz: -0.44, mat: 'wood', c: PLANK });
 
     // Rope bridge between dock and wreck, loaded with coins.
-    const bridge = w.bridge([dx + 1.87, top - 0.03, dz + 0.1], [qx - 1.42, top - 0.03, qz - 0.8], { planks: 6, width: 0.9, c: '#c9995a' });
+    const bridge = w.bridge([dx + 2.06, top - 0.03, dz + 0.1], [qx - 1.62, top - 0.03, qz - 0.8], { planks: 6, width: 0.9, c: '#c9995a' });
     for (const i of [1, 2, 3, 4]) {
       const p = bridge[i].p1;
       w.treasure(i % 2 ? 'gold' : 'silver', [p.x, p.y + 0.1, p.z]);
@@ -104,7 +104,7 @@ export default {
     w.barrel({ p: [-6.6, 0.48, 3.4] });
     w.mystery([-6.6, 0.96, 3.4]);
     w.barrel({ p: [5.9, 0.42, -3.2], axis: 'z' });
-    w.barrel({ p: [6.0, 0.42, -4.1], axis: 'x' });
+    w.barrel({ p: [6.1, 0.42, -4.3], axis: "x" });
     T('goldbrick', -0.4, 0, 5.4, { ry: 0.5 });
     coins(-1.3, 0, 5.9, 3, 'silver');
     coins(0.5, 0, 6.1, 3);

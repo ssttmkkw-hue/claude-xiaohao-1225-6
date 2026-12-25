@@ -732,6 +732,14 @@ export class Game {
       case 'machine':
         this.audio.buttonPress();
         break;
+      case 'trap':
+        this.audio.boom();
+        this.announce('The boulder trap is sprung!', 'small');
+        break;
+      case 'pod':
+        this.audio.chestOpen('royal');
+        this.announce('Prize pod open!', 'small');
+        break;
       default:
     }
   }

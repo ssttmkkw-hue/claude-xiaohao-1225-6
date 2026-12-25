@@ -1,3 +1,4 @@
+import './fonts.css';
 import './style.css';
 import { initPhysics } from './core/physics.js';
 import { Stage } from './render/stage.js';

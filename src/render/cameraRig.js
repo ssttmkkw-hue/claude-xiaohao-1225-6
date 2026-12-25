@@ -37,7 +37,7 @@ export class CameraRig {
   }
 
   baseDist() {
-    return this.camera.aspect < 1 ? 30 : 24;
+    return this.camera.aspect < 1 ? 26.5 : 24;
   }
 
   orbit(dAz, dEl) {
